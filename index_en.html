@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Molecular Modeling and Materials — CU Lagos, UDG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #09090b;
+      --bg-card:     #18181b;
+      --bg-raised:   #1f1f23;
+      --border:      rgba(255,255,255,0.07);
+      --border-acc:  rgba(6,182,212,0.28);
+      --t1:          #fafafa;
+      --t2:          #a1a1aa;
+      --t3:          #52525b;
+      --acc:         #06b6d4;
+      --acc-dim:     rgba(6,182,212,0.08);
+      --acc-mid:     rgba(6,182,212,0.16);
+      --sans:        'Outfit', system-ui, sans-serif;
+      --mono:        'JetBrains Mono', monospace;
+      --r:           1rem;
+      --nav:         64px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--t1);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; opacity: 0.022;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav);
+      display: flex; align-items: center;
+      padding: 0 clamp(1.5rem,5vw,3rem);
+      border-bottom: 1px solid transparent;
+      transition: background .3s, border-color .3s;
+    }
+    nav.scrolled {
+      background: rgba(9,9,11,.88);
+      backdrop-filter: blur(16px);
+      border-color: var(--border);
+    }
+    .nav-inner {
+      width: 100%; max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--mono); font-size: .95rem; font-weight: 500;
+      color: var(--acc); text-decoration: none; letter-spacing: -.02em;
+    }
+    .nav-logo span { color: var(--t3); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--t2); text-decoration: none; font-size: .875rem;
+      font-weight: 400; letter-spacing: .02em;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--t1); }
+    .nav-cta {
+      padding: .4rem 1.1rem;
+      background: var(--acc-dim);
+      border: 1px solid var(--border-acc);
+      border-radius: 2rem;
+      color: var(--acc) !important;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--acc-mid) !important; }
+    .nav-burger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 4px; border: none; background: none;
+    }
+    .nav-burger span {
+      display: block; width: 22px; height: 1.5px;
+      background: var(--t2); transition: transform .3s, opacity .3s;
+    }
+    @media (max-width: 768px) {
+      .nav-links {
+        position: fixed; top: var(--nav); left: 0; right: 0;
+        background: rgba(9,9,11,.97); backdrop-filter: blur(16px);
+        flex-direction: column; padding: 1.5rem; gap: 0;
+        border-bottom: 1px solid var(--border);
+        transform: translateY(-110%); opacity: 0;
+        transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .35s;
+        pointer-events: none;
+      }
+      .nav-links.open { transform: translateY(0); opacity: 1; pointer-events: all; }
+      .nav-links li { border-bottom: 1px solid var(--border); }
+      .nav-links a { display: block; padding: .9rem 0; font-size: 1rem; }
+      .nav-burger { display: flex; }
+    }
+
+    /* ── SHARED ── */
+    section { position: relative; z-index: 1; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 clamp(1.5rem,5vw,3rem); }
+
+    .label {
+      display: inline-flex; align-items: center; gap: .5rem;
+      font-family: var(--mono); font-size: .72rem; font-weight: 500;
+      color: var(--acc); letter-spacing: .1em; text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .label::before {
+      content: ''; display: block; width: 1.4rem; height: 1px; background: var(--acc);
+    }
+
+    .rv {
+      opacity: 0; transform: translateY(22px);
+      transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
+    }
+    .rv.on { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: .1s; }
+    .d2 { transition-delay: .2s; }
+    .d3 { transition-delay: .3s; }
+    .d4 { transition-delay: .4s; }
+    .d5 { transition-delay: .5s; }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100dvh; display: flex; align-items: center;
+      padding-top: var(--nav); overflow: hidden;
+    }
+    .hero-wrap {
+      width: 100%; max-width: 1200px; margin: 0 auto;
+      padding: 4rem clamp(1.5rem,5vw,3rem);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3rem; align-items: center;
+    }
+    .hero-chip {
+      display: inline-flex; align-items: center; gap: .5rem;
+      font-family: var(--mono); font-size: .72rem;
+      color: var(--acc); letter-spacing: .08em; text-transform: uppercase;
+      padding: .35rem .9rem;
+      background: var(--acc-dim); border: 1px solid var(--border-acc);
+      border-radius: 2rem; margin-bottom: 1.5rem;
+    }
+    .hero-chip::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--acc); animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .4; transform: scale(.75); }
+    }
+    .hero-h1 {
+      font-size: clamp(2.4rem,5.5vw,4rem); font-weight: 800;
+      line-height: 1.0; letter-spacing: -.035em; margin-bottom: .5rem;
+    }
+    .hero-h1 .acc { color: var(--acc); }
+    .hero-inst {
+      font-family: var(--mono); font-size: .8rem; color: var(--t2);
+      margin-bottom: 1.5rem; letter-spacing: .02em;
+    }
+    .hero-p {
+      font-size: 1.05rem; color: var(--t2); line-height: 1.75;
+      max-width: 52ch; margin-bottom: 2.25rem;
+    }
+    .hero-btns { display: flex; gap: .875rem; flex-wrap: wrap; }
+    .btn-p {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .7rem 1.6rem;
+      background: var(--acc); color: #09090b;
+      font-family: var(--sans); font-size: .9rem; font-weight: 600;
+      border-radius: 3rem; text-decoration: none; border: none;
+      cursor: pointer; transition: opacity .2s, transform .15s;
+    }
+    .btn-p:hover  { opacity: .88; transform: translateY(-1px); }
+    .btn-p:active { transform: scale(.98); }
+    .btn-o {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .7rem 1.6rem;
+      background: transparent; color: var(--t1);
+      font-family: var(--sans); font-size: .9rem; font-weight: 500;
+      border-radius: 3rem; text-decoration: none;
+      border: 1px solid var(--border);
+      transition: border-color .2s, background .2s, transform .15s;
+    }
+    .btn-o:hover  { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.04); transform: translateY(-1px); }
+    .btn-o:active { transform: scale(.98); }
+    .hero-stats {
+      display: flex; gap: 2rem; margin-top: 2.75rem;
+      padding-top: 2rem; border-top: 1px solid var(--border);
+    }
+    .stat-v {
+      font-family: var(--mono); font-size: 1.5rem; font-weight: 700;
+      color: var(--t1); letter-spacing: -.04em;
+    }
+    .stat-l {
+      font-size: .72rem; color: var(--t3); text-transform: uppercase; letter-spacing: .06em;
+    }
+
+    .hero-vis { display: flex; align-items: center; justify-content: center; }
+    .mol-wrap { width: 380px; height: 380px; position: relative; }
+    .mol-glow {
+      position: absolute; inset: 60px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(6,182,212,.07) 0%, transparent 70%);
+      animation: glow 4s ease-in-out infinite;
+    }
+    @keyframes glow {
+      0%,100% { opacity: .5; transform: scale(1);   }
+      50%      { opacity: 1;  transform: scale(1.12); }
+    }
+    .mol-svg { width: 100%; height: 100%; animation: float 7s ease-in-out infinite; }
+    @keyframes float {
+      0%,100% { transform: translateY(0)   rotate(0deg);  }
+      33%      { transform: translateY(-11px) rotate(2deg);  }
+      66%      { transform: translateY(-5px) rotate(-1deg); }
+    }
+
+    @media (max-width: 900px) {
+      .hero-wrap { grid-template-columns: 1fr; text-align: center; }
+      .hero-p    { margin: 0 auto 2rem; }
+      .hero-btns { justify-content: center; }
+      .hero-stats{ justify-content: center; }
+      .hero-vis  { order: -1; }
+      .mol-wrap  { width: 240px; height: 240px; }
+    }
+
+    /* ── RESEARCH ── */
+    #research { padding: 7rem 0; }
+    .sec-h {
+      font-size: clamp(2rem,4vw,3rem); font-weight: 700;
+      letter-spacing: -.03em; line-height: 1.1;
+    }
+    .sec-sub {
+      color: var(--t2); max-width: 58ch; margin-top: .875rem;
+      font-size: 1.05rem; line-height: 1.75;
+    }
+    .meth-grid {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 1rem; margin-bottom: 1rem;
+    }
+    .meth-grid-2 {
+      display: grid; grid-template-columns: 1fr 1.35fr; gap: 1rem; margin-bottom: 3.5rem;
+    }
+    .mcard {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 2rem; position: relative; overflow: hidden;
+      transition: border-color .3s, background .3s;
+    }
+    .mcard::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--acc), transparent);
+      opacity: 0; transition: opacity .3s;
+    }
+    .mcard:hover { border-color: var(--border-acc); background: var(--bg-raised); }
+    .mcard:hover::after { opacity: 1; }
+    .mcard-icon {
+      width: 38px; height: 38px; border-radius: 9px;
+      background: var(--acc-dim); border: 1px solid var(--border-acc);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;
+    }
+    .mcard-icon svg {
+      width: 18px; height: 18px; stroke: var(--acc); fill: none;
+      stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .mcard h3 { font-size: 1rem; font-weight: 600; margin-bottom: .45rem; }
+    .mcard p  { font-size: .875rem; color: var(--t2); line-height: 1.65; }
+
+    .sys-label {
+      font-family: var(--mono); font-size: .7rem; color: var(--t3);
+      text-transform: uppercase; letter-spacing: .1em; margin-bottom: .875rem;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .tag {
+      padding: .35rem .85rem;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 2rem; font-size: .8rem; color: var(--t2);
+      transition: border-color .2s, color .2s;
+    }
+    .tag:hover { border-color: var(--border-acc); color: var(--acc); }
+
+    @media (max-width: 768px) {
+      .meth-grid, .meth-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* ── PROJECTS ── */
+    #projects {
+      padding: 7rem 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(6,182,212,.015) 50%, transparent 100%);
+    }
+    .proj-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .pcard {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 2rem;
+      transition: border-color .3s, transform .3s;
+    }
+    .pcard:hover { border-color: var(--border-acc); transform: translateY(-4px); }
+    .p-num {
+      font-family: var(--mono); font-size: .68rem; color: var(--acc);
+      letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1.1rem;
+    }
+    .pcard h3 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: .7rem; }
+    .pcard p  { font-size: .875rem; color: var(--t2); line-height: 1.65; }
+    .ptags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.5rem; }
+    .ptag {
+      font-family: var(--mono); font-size: .68rem;
+      padding: .22rem .6rem; background: var(--acc-dim);
+      border: 1px solid var(--border-acc); border-radius: 2rem; color: var(--acc);
+    }
+    @media (max-width: 900px) { .proj-grid { grid-template-columns: 1fr; } }
+
+    /* ── MEMBERS ── */
+    #members { padding: 7rem 0; }
+
+    .faculty-grid {
+      display: grid; grid-template-columns: repeat(2,1fr);
+      gap: 1px; background: var(--border);
+      border-radius: var(--r); overflow: hidden; margin-bottom: 3.5rem;
+    }
+    .fcard {
+      background: var(--bg-card); padding: 2rem;
+      transition: background .2s;
+    }
+    .fcard:hover { background: var(--bg-raised); }
+    .fcard.pi {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-raised));
+      border-bottom: 1px solid rgba(6,182,212,.15);
+    }
+    .fcard.pi .fc-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 2rem; flex-wrap: wrap;
+    }
+    .pi-lbl {
+      font-family: var(--mono); font-size: .68rem; color: var(--acc);
+      letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem;
+    }
+    .pi-name { font-size: 1.4rem; font-weight: 700; letter-spacing: -.03em; }
+    .fc-name { font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: .25rem; }
+    .fc-role { font-size: .8rem; color: var(--t2); margin-bottom: .7rem; }
+    .snii {
+      display: inline-flex; align-items: center; gap: .35rem;
+      font-family: var(--mono); font-size: .68rem;
+      padding: .2rem .6rem; background: var(--acc-dim);
+      border: 1px solid var(--border-acc); border-radius: 2rem; color: var(--acc);
+    }
+
+    .stu-lvl {
+      font-family: var(--mono); font-size: .68rem; color: var(--t3);
+      letter-spacing: .1em; text-transform: uppercase;
+      padding-bottom: .75rem; margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .stu-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1px; background: var(--border);
+      border-radius: var(--r); overflow: hidden; margin-bottom: 3rem;
+    }
+    .stu-grid.two { grid-template-columns: repeat(2,1fr); }
+    .scard {
+      background: var(--bg-card); padding: 1.25rem 1.5rem;
+      transition: background .2s;
+    }
+    .scard:hover { background: var(--bg-raised); }
+    .s-name { font-size: .9375rem; font-weight: 500; margin-bottom: .2rem; }
+    .s-deg  { font-family: var(--mono); font-size: .68rem; color: var(--t3); margin-bottom: .35rem; }
+    .s-area { font-size: .8rem; color: var(--t2); }
+
+    @media (max-width: 900px) {
+      .faculty-grid { grid-template-columns: 1fr; }
+      .fcard.pi { grid-column: span 1; }
+      .stu-grid, .stu-grid.two { grid-template-columns: 1fr; }
+    }
+
+    /* PI avatar circular */
+    .pi-avatar {
+      width: 96px; height: 96px; border-radius: 50%;
+      object-fit: cover; object-position: center 5%;
+      border: 2px solid var(--border-acc);
+      cursor: pointer; flex-shrink: 0;
+      transition: transform .2s, border-color .2s;
+    }
+    .pi-avatar:hover { transform: scale(1.06); border-color: var(--acc); }
+
+    /* Modal overlay */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(0,0,0,.72); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--bg-card); border: 1px solid var(--border-acc);
+      border-radius: 1.25rem; padding: 2.5rem;
+      max-width: 560px; width: 100%;
+      position: relative; max-height: 90vh; overflow-y: auto;
+      transform: translateY(16px); transition: transform .25s;
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+    .modal-close {
+      position: absolute; top: 1.25rem; right: 1.25rem;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--bg-raised); border: 1px solid var(--border);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--t2); font-size: 1.1rem; line-height: 1;
+      transition: background .2s, color .2s;
+    }
+    .modal-close:hover { background: var(--acc-dim); color: var(--acc); }
+    .modal-header { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.75rem; }
+    .modal-avatar {
+      width: 110px; height: 110px; border-radius: 50%;
+      object-fit: cover; object-position: center 5%;
+      border: 2px solid var(--border-acc); flex-shrink: 0;
+    }
+    .modal-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: .3rem; }
+    .modal-role { font-size: .82rem; color: var(--t2); line-height: 1.5; margin-bottom: .6rem; }
+    .modal-section { margin-top: 1.5rem; }
+    .modal-section-lbl {
+      font-family: var(--mono); font-size: .65rem; color: var(--acc);
+      letter-spacing: .1em; text-transform: uppercase; margin-bottom: .6rem;
+    }
+    .modal-bio { font-size: .9rem; color: var(--t2); line-height: 1.75; }
+    .modal-links { display: flex; flex-direction: column; gap: .5rem; }
+    .modal-link {
+      display: flex; align-items: center; gap: .65rem;
+      font-size: .875rem; color: var(--t1); text-decoration: none;
+      padding: .55rem .85rem; border-radius: .5rem;
+      border: 1px solid var(--border); background: var(--bg-raised);
+      transition: border-color .2s, background .2s, color .2s;
+    }
+    .modal-link:hover { border-color: var(--border-acc); background: var(--acc-dim); color: var(--acc); }
+    .modal-link svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* ── PUBLICATION LIST ── */
+    #publications {
+      padding: 7rem 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(6,182,212,.012) 50%, transparent 100%);
+    }
+    .pub-list { margin-top: 3rem; display: flex; flex-direction: column; gap: .6rem; }
+    .pub-y-sep {
+      font-family: var(--mono); font-size: .68rem; color: var(--acc);
+      letter-spacing: .1em; text-transform: uppercase;
+      display: flex; align-items: center; gap: .75rem;
+      margin: 2rem 0 .6rem;
+    }
+    .pub-y-sep:first-child { margin-top: 0; }
+    .pub-y-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .pub-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 1.1rem 1.4rem;
+      transition: border-color .25s, background .25s;
+    }
+    .pub-item:hover { border-color: var(--border-acc); background: var(--bg-raised); }
+    .pub-authors { font-size: .78rem; color: var(--t3); line-height: 1.55; margin-bottom: .3rem; }
+    .pub-title { font-size: .9375rem; font-weight: 500; line-height: 1.4; margin-bottom: .4rem; }
+    .pub-ref { font-size: .8rem; color: var(--t2); }
+    .pub-ref em { font-style: italic; }
+    .pub-ref a { color: var(--acc); text-decoration: none; font-family: var(--mono); font-size: .72rem; }
+    .pub-ref a:hover { text-decoration: underline; }
+
+    /* ── CONTACT ── */
+    #contact { padding: 7rem 0 5rem; }
+    .contact-grid {
+      display: grid; grid-template-columns: 1.2fr 1fr;
+      gap: 4rem; margin-top: 3rem; align-items: start;
+    }
+    .c-head {
+      font-size: clamp(1.75rem,3vw,2.5rem); font-weight: 700;
+      letter-spacing: -.03em; line-height: 1.15; margin-bottom: 1rem;
+    }
+    .c-desc { color: var(--t2); line-height: 1.7; margin-bottom: 2rem; }
+    .c-items { display: flex; flex-direction: column; gap: 1rem; }
+    .c-item  { display: flex; gap: .875rem; align-items: flex-start; }
+    .c-ico {
+      width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px;
+      background: var(--acc-dim); border: 1px solid var(--border-acc);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .c-ico svg {
+      width: 15px; height: 15px; stroke: var(--acc); fill: none;
+      stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .c-lbl {
+      font-family: var(--mono); font-size: .68rem; color: var(--t3);
+      letter-spacing: .08em; text-transform: uppercase; margin-bottom: .1rem;
+    }
+    .c-val { font-size: .9375rem; color: var(--t1); line-height: 1.5; }
+    .map-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden;
+      height: 300px; display: flex; align-items: center; justify-content: center;
+      color: var(--t3); font-family: var(--mono); font-size: .78rem; letter-spacing: .05em;
+      flex-direction: column; gap: .5rem;
+    }
+    .map-box svg {
+      width: 28px; height: 28px; stroke: var(--t3); fill: none;
+      stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: .25rem;
+    }
+    @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; gap: 2rem; } }
+
+    /* ── FOOTER ── */
+    footer { padding: 2rem 0; border-top: 1px solid var(--border); }
+    .foot-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 clamp(1.5rem,5vw,3rem);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+    }
+    .foot-t { font-size: .8rem; color: var(--t3); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#home" class="nav-logo">LM3<span> / CULagos</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#members">Team</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#contact" class="nav-cta">Contact</a></li>
+      <li><a href="index.html" class="nav-cta" style="margin-left:.5rem">ES</a></li>
+    </ul>
+    <button class="nav-burger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-wrap">
+    <div>
+      <div class="hero-chip rv">Computational Chemistry</div>
+      <h1 class="hero-h1 rv d1">Molecular<br><span class="acc">Modeling</span><br>and Materials</h1>
+      <p class="hero-inst rv d2">Centro Universitario de los Lagos &mdash; Universidad de Guadalajara</p>
+      <p class="hero-p rv d3">We explore matter at the quantum scale. From organic solar cells to proteins and nanomaterials, we combine electronic structure, quantum chemistry, and molecular dynamics to understand and design new systems.</p>
+      <div class="hero-btns rv d4">
+        <a href="#members" class="btn-p">Meet the team</a>
+        <a href="#research" class="btn-o">View research</a>
+      </div>
+      <div class="hero-stats rv d5">
+        <div><div class="stat-v">5</div><div class="stat-l">Faculty</div></div>
+        <div><div class="stat-v">8</div><div class="stat-l">Students</div></div>
+        <div><div class="stat-v">3</div><div class="stat-l">Research lines</div></div>
+      </div>
+    </div>
+
+    <div class="hero-vis rv d2">
+      <div class="mol-wrap">
+        <div class="mol-glow"></div>
+        <svg class="mol-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="200" cy="200" rx="158" ry="58" stroke="rgba(6,182,212,.07)" stroke-width="1" transform="rotate(20 200 200)"/>
+          <ellipse cx="200" cy="200" rx="158" ry="58" stroke="rgba(6,182,212,.07)" stroke-width="1" transform="rotate(80 200 200)"/>
+          <ellipse cx="200" cy="200" rx="158" ry="58" stroke="rgba(6,182,212,.07)" stroke-width="1" transform="rotate(140 200 200)"/>
+          <polygon points="200,150 245,175 245,225 200,250 155,225 155,175"
+                   stroke="rgba(6,182,212,.45)" stroke-width="1.5" fill="rgba(6,182,212,.025)"/>
+          <polygon points="200,168 224,181 224,207 200,220 176,207 176,181"
+                   stroke="rgba(6,182,212,.28)" stroke-width="1" fill="none"/>
+          <line x1="200" y1="150" x2="200" y2="106" stroke="rgba(6,182,212,.4)" stroke-width="1.5"/>
+          <line x1="245" y1="175" x2="280" y2="150" stroke="rgba(6,182,212,.4)" stroke-width="1.5"/>
+          <line x1="245" y1="225" x2="280" y2="250" stroke="rgba(6,182,212,.4)" stroke-width="1.5"/>
+          <line x1="200" y1="250" x2="200" y2="294" stroke="rgba(6,182,212,.4)" stroke-width="1.5"/>
+          <line x1="155" y1="225" x2="120" y2="250" stroke="rgba(6,182,212,.4)" stroke-width="1.5"/>
+          <line x1="155" y1="175" x2="120" y2="150" stroke="rgba(6,182,212,.4)" stroke-width="1.5"/>
+          <line x1="200" y1="106" x2="280" y2="150" stroke="rgba(6,182,212,.18)" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="280" y1="150" x2="280" y2="250" stroke="rgba(6,182,212,.18)" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="280" y1="250" x2="200" y2="294" stroke="rgba(6,182,212,.18)" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="200" y1="294" x2="120" y2="250" stroke="rgba(6,182,212,.18)" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="120" y1="250" x2="120" y2="150" stroke="rgba(6,182,212,.18)" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="120" y1="150" x2="200" y2="106" stroke="rgba(6,182,212,.18)" stroke-width="1" stroke-dasharray="3 4"/>
+          <circle cx="200" cy="106" r="5.5" fill="rgba(6,182,212,.85)"/>
+          <circle cx="280" cy="150" r="5.5" fill="rgba(6,182,212,.85)"/>
+          <circle cx="280" cy="250" r="5.5" fill="rgba(6,182,212,.85)"/>
+          <circle cx="200" cy="294" r="5.5" fill="rgba(6,182,212,.85)"/>
+          <circle cx="120" cy="250" r="5.5" fill="rgba(6,182,212,.85)"/>
+          <circle cx="120" cy="150" r="5.5" fill="rgba(6,182,212,.85)"/>
+          <circle cx="200" cy="150" r="4.5" fill="#09090b" stroke="rgba(6,182,212,.85)" stroke-width="1.5"/>
+          <circle cx="245" cy="175" r="4.5" fill="#09090b" stroke="rgba(6,182,212,.85)" stroke-width="1.5"/>
+          <circle cx="245" cy="225" r="4.5" fill="#09090b" stroke="rgba(6,182,212,.85)" stroke-width="1.5"/>
+          <circle cx="200" cy="250" r="4.5" fill="#09090b" stroke="rgba(6,182,212,.85)" stroke-width="1.5"/>
+          <circle cx="155" cy="225" r="4.5" fill="#09090b" stroke="rgba(6,182,212,.85)" stroke-width="1.5"/>
+          <circle cx="155" cy="175" r="4.5" fill="#09090b" stroke="rgba(6,182,212,.85)" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="11" fill="rgba(6,182,212,.12)" stroke="rgba(6,182,212,.65)" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="4"  fill="#06b6d4"/>
+          <line x1="58" y1="118" x2="90" y2="143" stroke="rgba(6,182,212,.14)" stroke-width="1"/>
+          <circle cx="58" cy="118" r="3" fill="rgba(6,182,212,.3)"/>
+          <circle cx="90" cy="143" r="3" fill="rgba(6,182,212,.3)"/>
+          <line x1="310" y1="78" x2="342" y2="103" stroke="rgba(6,182,212,.14)" stroke-width="1"/>
+          <circle cx="310" cy="78" r="3" fill="rgba(6,182,212,.3)"/>
+          <circle cx="342" cy="103" r="3" fill="rgba(6,182,212,.3)"/>
+          <line x1="58" y1="282" x2="90" y2="257" stroke="rgba(6,182,212,.14)" stroke-width="1"/>
+          <circle cx="58" cy="282" r="3" fill="rgba(6,182,212,.3)"/>
+          <line x1="310" y1="322" x2="342" y2="297" stroke="rgba(6,182,212,.14)" stroke-width="1"/>
+          <circle cx="310" cy="322" r="3" fill="rgba(6,182,212,.3)"/>
+          <circle cx="200" cy="58" r="4" fill="rgba(255,255,255,.6)">
+            <animateTransform attributeName="transform" type="rotate"
+              from="0 200 200" to="360 200 200" dur="5s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="342" cy="200" r="3.5" fill="rgba(6,182,212,.9)">
+            <animateTransform attributeName="transform" type="rotate"
+              from="0 200 200" to="-360 200 200" dur="8s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="container">
+    <div style="margin-bottom:3.5rem">
+      <div class="label rv">Methodology</div>
+      <h2 class="sec-h rv d1">Computational<br>tools</h2>
+      <p class="sec-sub rv d2">We employ first-principles and molecular mechanics methods to study systems ranging from individual atoms to large biological macromolecules.</p>
+    </div>
+
+    <div class="meth-grid">
+      <div class="mcard rv d1">
+        <div class="mcard-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>Electronic Structure Calculations</h3>
+        <p>Accurate determination of electron density, energy levels, and optical properties using DFT and ab initio first-principles methods.</p>
+      </div>
+      <div class="mcard rv d2">
+        <div class="mcard-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        </div>
+        <h3>Quantum Chemistry</h3>
+        <p>Rigorous description of bonds, transition states, and reaction mechanisms at the quantum-mechanical level.</p>
+      </div>
+    </div>
+    <div class="meth-grid-2">
+      <div class="mcard rv d1">
+        <div class="mcard-icon">
+          <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 9l-5 5-3-3-5 5"/></svg>
+        </div>
+        <h3>Molecular Dynamics</h3>
+        <p>Simulations of the temporal evolution of molecular systems to study conformations, stability, and thermodynamic properties.</p>
+      </div>
+      <div class="mcard rv d2">
+        <div class="mcard-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h3>Molecular Docking</h3>
+        <p>Prediction of binding modes between small molecules and macromolecular receptors for drug and functional material design.</p>
+      </div>
+    </div>
+
+    <div class="rv">
+      <div class="sys-label">Systems under study</div>
+      <div class="tags">
+        <span class="tag">Small molecules (OSC)</span>
+        <span class="tag">Fullerenes C60 / C70</span>
+        <span class="tag">Graphene</span>
+        <span class="tag">Carbon nanotubes</span>
+        <span class="tag">Proteins</span>
+        <span class="tag">Photovoltaic systems</span>
+        <span class="tag">Donors / Acceptors</span>
+        <span class="tag">Environmental pollutants</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="label rv">Research lines</div>
+    <h2 class="sec-h rv d1">Application areas</h2>
+    <div class="proj-grid">
+      <div class="pcard rv d1">
+        <div class="p-num">01 / Energy</div>
+        <h3>Organic Solar Cells</h3>
+        <p>Computational design and characterization of photoactive materials for high-efficiency organic photovoltaic devices. We analyze charge transfer, optical absorption, and active layer morphology.</p>
+        <div class="ptags">
+          <span class="ptag">DFT</span><span class="ptag">TDDFT</span>
+          <span class="ptag">OSC</span><span class="ptag">Fullerenes</span>
+        </div>
+      </div>
+      <div class="pcard rv d2">
+        <div class="p-num">02 / Environment</div>
+        <h3>Environmental Remediation</h3>
+        <p>Study of the molecular behavior of pollutants and their interaction with remediation materials. We evaluate the adsorption capacity of nanomaterials —graphene and nanotubes— for the treatment of emerging contaminants.</p>
+        <div class="ptags">
+          <span class="ptag">MD</span><span class="ptag">Docking</span>
+          <span class="ptag">Graphene</span><span class="ptag">CNT</span>
+        </div>
+      </div>
+      <div class="pcard rv d3">
+        <div class="p-num">03 / Health</div>
+        <h3>Biologically relevant systems</h3>
+        <p>Rational design of molecules with biological activity: study of protein–ligand interactions for the development of potential therapeutic and diagnostic agents.</p>
+        <div class="ptags">
+          <span class="ptag">Docking</span><span class="ptag">MD</span>
+          <span class="ptag">Proteins</span><span class="ptag">ADMET</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEMBERS -->
+<section id="members">
+  <div class="container">
+    <div class="label rv">Team</div>
+    <h2 class="sec-h rv d1" style="margin-bottom:3rem">Researchers<br>and students</h2>
+
+    <div class="label rv" style="margin-bottom:.875rem">Faculty</div>
+    <div class="faculty-grid rv d1">
+      <div class="fcard pi" style="cursor:pointer" onclick="openModal('modal-pi')" title="View full profile">
+        <div class="fc-inner">
+          <div>
+            <div class="pi-lbl">Principal Investigator</div>
+            <div class="pi-name">Dr. Jaime Gustavo Rodríguez Zavala</div>
+            <div class="fc-role" style="margin-top:.5rem">Professor–Researcher</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1.25rem;flex-shrink:0">
+            <div class="snii">SNII Level 2</div>
+            <img src="images/equipo/foto050324-11.jpeg"
+                 alt="Dr. Jaime Gustavo Rodríguez Zavala"
+                 class="pi-avatar">
+          </div>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="fc-name">Dr. Zuriel Natanael Cisneros García</div>
+        <div class="fc-role">Professor</div>
+        <div class="snii">SNII Level 1</div>
+      </div>
+      <div class="fcard">
+        <div class="fc-name">Dr. Carlos Iván Méndez Barrientos</div>
+        <div class="fc-role">Adjunct Professor</div>
+        <div class="snii">SNII Level C</div>
+      </div>
+      <div class="fcard">
+        <div class="fc-name">Dr. José Guadalupe Facio Muñoz</div>
+        <div class="fc-role">Adjunct Professor</div>
+        <div class="snii">SNII Level C</div>
+      </div>
+      <div class="fcard">
+        <div class="fc-name">Dr. Alessandro Romo Gutiérrez</div>
+        <div class="fc-role">Adjunct Professor</div>
+        <div class="snii">SNII Level C</div>
+      </div>
+    </div>
+
+    <!-- PhD -->
+    <div class="stu-lvl rv">PhD</div>
+    <div class="stu-grid rv d1">
+      <div class="scard">
+        <div class="s-name">M. en C. y T. Verónica Rodríguez Celestino</div>
+        <div class="s-deg">PhD in Science and Technology</div>
+        <div class="s-area">Biologically relevant systems</div>
+      </div>
+      <div class="scard">
+        <div class="s-name">M. en C. y T. Andrés Frausto de Alba</div>
+        <div class="s-deg">PhD in Science and Technology</div>
+        <div class="s-area">Fullerene-type nanostructures</div>
+      </div>
+      <div class="scard">
+        <div class="s-name">M. en C. y T. Nestor Juan Pablo Chico Beltrán</div>
+        <div class="s-deg">PhD in Science and Technology</div>
+        <div class="s-area">Organic Solar Cells</div>
+      </div>
+    </div>
+
+    <!-- Master -->
+    <div class="stu-lvl rv">Master's</div>
+    <div class="stu-grid rv d1">
+      <div class="scard">
+        <div class="s-name">Ing. Montserrat Zamora Fonseca</div>
+        <div class="s-deg">Master's in Science and Technology</div>
+        <div class="s-area">Organic Solar Cells</div>
+      </div>
+      <div class="scard">
+        <div class="s-name">Ing. Bioq. Arturo Jesús Pérez Galeana</div>
+        <div class="s-deg">Master's in Science and Technology</div>
+        <div class="s-area">Fullerene-type nanostructures</div>
+      </div>
+      <div class="scard">
+        <div class="s-name">Ing. Bioq. Estefanía Espinoza Carmona</div>
+        <div class="s-deg">Master's in Science and Technology</div>
+        <div class="s-area">Biologically relevant systems</div>
+      </div>
+    </div>
+
+    <!-- Undergrad -->
+    <div class="stu-lvl rv">Undergraduate — Biochemical Engineering</div>
+    <div class="stu-grid two rv d1">
+      <div class="scard">
+        <div class="s-name">Carolina Larios Soto</div>
+        <div class="s-deg">Biochemical Engineering</div>
+        <div class="s-area">Environmental remediation</div>
+      </div>
+      <div class="scard">
+        <div class="s-name">Mariana Saiz Espinosa</div>
+        <div class="s-deg">Biochemical Engineering</div>
+        <div class="s-area">Biologically relevant systems</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+<section id="publications">
+  <div class="container">
+    <div class="label rv">Scientific output</div>
+    <h2 class="sec-h rv d1">Recent publications</h2>
+
+    <div class="pub-list rv d2">
+
+      <div class="pub-y-sep">2026</div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Frausto de Alba, A., Cisneros-García, Z.N., Rodríguez-Zavala, J.G., Guirado-López, R.A.</div>
+        <div class="pub-title">Degradation of C<sub>60</sub> by Hypochlorite: Possible Atomistic Scenarios Leading to the Opening of the Carbon Cage</div>
+        <div class="pub-ref"><em>J. Phys. Chem. A</em>, 130, 1351–1363 (2026) &middot; <a href="https://doi.org/10.1021/acs.jpca.5c08289" target="_blank" rel="noopener">doi:10.1021/acs.jpca.5c08289</a></div>
+      </div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Maciel-Flores, C.E., Rodríguez-Zavala, J.G., Flores-Alamo, M., Segoviano-Garfias, J.J.N., Mendoza, M.A., Bivián-Castro, E.Y.</div>
+        <div class="pub-title">Synthesis and multi-technique characterization of a new bis-indole and its erbium-promoted derivatization</div>
+        <div class="pub-ref"><em>J. Mol. Struct.</em>, 1368, 146215 (2026) &middot; <a href="https://doi.org/10.1016/j.molstruc.2026.146215" target="_blank" rel="noopener">doi:10.1016/j.molstruc.2026.146215</a></div>
+      </div>
+
+      <div class="pub-y-sep">2025</div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Romo-Gutiérrez, A., Cisneros-García, Z.N., Méndez-Barrientos, C.I., Rodríguez-Zavala, J.G.</div>
+        <div class="pub-title">Insights into Halogen Atom Effects on Donor–Acceptor Complexes in Organic Solar Cells: A DFT Study on Quinoxylated Donors Family</div>
+        <div class="pub-ref"><em>ChemPhysChem</em>, e202500412 (2025) &middot; <a href="https://doi.org/10.1002/cphc.202500412" target="_blank" rel="noopener">doi:10.1002/cphc.202500412</a></div>
+      </div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Méndez-Barrientos, C.I., Cisneros-García, Z.N., Romo-Gutiérrez, A., Facio-Muñoz, J.G., Rodríguez-Zavala, J.G.</div>
+        <div class="pub-title">Theoretical hole transportation properties of C<sub>80</sub>-Ih clusterfullerene dopants into HTL in perovskite solar cells</div>
+        <div class="pub-ref"><em>Theor. Chem. Acc.</em>, 144:68 (2025) &middot; <a href="https://doi.org/10.1007/s00214-025-03221-5" target="_blank" rel="noopener">doi:10.1007/s00214-025-03221-5</a></div>
+      </div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Zamudio-Ojeda, A., Guevara-Martínez, S.J., Rodríguez-Zavala, J.G., Guirado-López, R.A.</div>
+        <div class="pub-title">Fullerene-enhanced Raman scattering: ZnO-covered C<sub>60</sub> as ultrasensitive CO gas sensor</div>
+        <div class="pub-ref"><em>Phys. Chem. Chem. Phys.</em>, 27, 14113 (2025) &middot; <a href="https://doi.org/10.1039/d4cp04884a" target="_blank" rel="noopener">doi:10.1039/d4cp04884a</a></div>
+      </div>
+
+      <div class="pub-y-sep">2024</div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Cisneros-García, Z.N., Guirado-López, R.A., Rodríguez-Zavala, J.G., Facio-Muñoz, J.G.</div>
+        <div class="pub-title">Evaluating the impact of structural and rotational isomerization, as well as halogenation, on Y18 and Y18-ID small molecule acceptors</div>
+        <div class="pub-ref"><em>Comput. Theor. Chem.</em>, 1236, 114581 (2024) &middot; <a href="https://doi.org/10.1016/j.comptc.2024.114581" target="_blank" rel="noopener">doi:10.1016/j.comptc.2024.114581</a></div>
+      </div>
+
+      <div class="pub-y-sep">2023</div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Romo-Gutiérrez, A., Cisneros-García, Z.N., Rodríguez-Zavala, J.G.</div>
+        <div class="pub-title">Enhancing photovoltaic performance: Exploring quinoxaline donors in conjunction with Y6 and BTP-4Br acceptors via DFT</div>
+        <div class="pub-ref"><em>Mater. Today Commun.</em>, 37, 107382 (2023) &middot; <a href="https://doi.org/10.1016/j.mtcomm.2023.107382" target="_blank" rel="noopener">doi:10.1016/j.mtcomm.2023.107382</a></div>
+      </div>
+
+      <div class="pub-y-sep">2022</div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Romo-Gutiérrez, A., Cisneros-García, Z.N., Rodríguez-Zavala, J.G.</div>
+        <div class="pub-title">Improvement of photovoltaic-related parameters through bromination and the role of halogens in fluorinated Y6</div>
+        <div class="pub-ref"><em>Mol. Phys.</em>, 120(24), e2135466 (2022) &middot; <a href="https://doi.org/10.1080/00268976.2022.2135466" target="_blank" rel="noopener">doi:10.1080/00268976.2022.2135466</a></div>
+      </div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Slanina, Z., Uhlík, F., Rodríguez-Zavala, J.G., Chiang, L.Y., Adamowicz, L.</div>
+        <div class="pub-title">C<sub>60</sub>(OH)<sub>32</sub> fullerenols: calculated temperature-sensitive isomeric interplay</div>
+        <div class="pub-ref"><em>Fullerenes Nanotub. Carbon Nanostruct.</em>, 30, 1193–1198 (2022) &middot; <a href="https://doi.org/10.1080/1536383X.2022.2082415" target="_blank" rel="noopener">doi:10.1080/1536383X.2022.2082415</a></div>
+      </div>
+
+      <div class="pub-item">
+        <div class="pub-authors">Navarro-Ibarra, D.C., Rodríguez-Zavala, J.G., Guirado-López, R.A.</div>
+        <div class="pub-title">The role of tagging atoms on the thermal stability and vibrational behavior of Nb<sub>9</sub> clusters</div>
+        <div class="pub-ref"><em>J. Phys. Chem. Solids</em>, 163, 110582 (2022) &middot; <a href="https://doi.org/10.1016/j.jpcs.2022.110582" target="_blank" rel="noopener">doi:10.1016/j.jpcs.2022.110582</a></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="label rv">Location and contact</div>
+    <div class="contact-grid">
+      <div>
+        <h2 class="c-head rv d1">Visit us or<br>email us</h2>
+        <p class="c-desc rv d2">We are at the Centro Universitario de los Lagos in Lagos de Moreno, Jalisco. Open to national and international collaborations.</p>
+        <div class="c-items rv d3">
+          <div class="c-item">
+            <div class="c-ico">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="c-lbl">Address</div>
+              <div class="c-val">Av. Enrique Díaz de León 1144<br>Lagos de Moreno, Jalisco, México</div>
+            </div>
+          </div>
+          <div class="c-item">
+            <div class="c-ico">
+              <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div>
+              <div class="c-lbl">Institution</div>
+              <div class="c-val">Centro Universitario de los Lagos<br>Universidad de Guadalajara</div>
+            </div>
+          </div>
+          <div class="c-item">
+            <div class="c-ico">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
+            </div>
+            <div>
+              <div class="c-lbl">Email</div>
+              <div class="c-val">jaime.rzavala@academicos.udg.mx</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="map-box rv d2">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Lagos de Moreno, Jalisco</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL: Dr. Jaime Gustavo Rodríguez Zavala -->
+<div class="modal-overlay" id="modal-pi" role="dialog" aria-modal="true" aria-labelledby="modal-pi-title">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-pi')" aria-label="Close">&times;</button>
+    <div class="modal-header">
+      <img src="images/equipo/foto050324-11.jpeg"
+           alt="Dr. Jaime Gustavo Rodríguez Zavala"
+           class="modal-avatar">
+      <div>
+        <div id="modal-pi-title" class="modal-title">Dr. Jaime Gustavo Rodríguez Zavala</div>
+        <div class="modal-role">Principal Investigator · Professor–Researcher<br>Centro Universitario de los Lagos, UDG</div>
+        <div class="snii" style="margin-top:.5rem">SNII Level 2</div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-lbl">Biography</div>
+      <p class="modal-bio">
+        PhD in Science, specializing in Computational Chemistry. Principal Investigator of the Molecular Modeling and Materials Area (AM3) at the Centro Universitario de los Lagos, Universidad de Guadalajara. Member of the Mexican National System of Researchers (SNII), Level 2. His research focuses on modeling molecular systems through electronic structure calculations, molecular dynamics, and molecular docking.
+      </p>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-lbl">Research lines</div>
+      <p class="modal-bio">Organic Solar Cells &nbsp;·&nbsp; Environmental Remediation &nbsp;·&nbsp; Biologically relevant systems</p>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-lbl">Academic profiles and contact</div>
+      <div class="modal-links">
+        <a class="modal-link" href="https://orcid.org/0000-0002-6828-0307" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          ORCID
+        </a>
+        <a class="modal-link" href="https://scholar.google.com/citations?user=TnVhQ98AAAAJ&amp;hl=en" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Google Scholar
+        </a>
+        <a class="modal-link" href="https://www.researchgate.net/profile/Jaime-Rodriguez-Zavala" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          ResearchGate
+        </a>
+        <a class="modal-link" href="mailto:jaime.rzavala@academicos.udg.mx">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
+          jaime.rzavala@academicos.udg.mx
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <span class="foot-t">Molecular Modeling and Materials Group &mdash; CU Lagos, UDG</span>
+    <span class="foot-t">Universidad de Guadalajara &copy; 2026</span>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  const burger = document.getElementById('burger');
+  const navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // Modal
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(el => closeModal(el.id));
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); obs.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
+  document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
