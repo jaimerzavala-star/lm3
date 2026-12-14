@@ -489,6 +489,52 @@
     .pub-empty p { color: var(--t2); font-size: .9375rem; line-height: 1.7; }
     .pub-empty strong { color: var(--t1); }
 
+    /* ── JOIN US ── */
+    .join-sec {
+      padding: 7rem 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(6,182,212,.02) 50%, transparent 100%);
+    }
+    .join-sec .pcard .p-sub { font-size: .8rem; color: var(--acc); font-weight: 500; margin: -.3rem 0 .8rem; }
+    .join-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;
+    }
+    .join-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 2rem;
+    }
+    .join-box h3 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: 1rem; }
+    .join-box.hl { border-color: var(--border-acc); background: linear-gradient(135deg, var(--acc-dim), var(--bg-card) 70%); }
+    .join-pub { display: flex; gap: .9rem; align-items: flex-start; padding: .8rem 0; border-top: 1px solid var(--border); }
+    .join-pub:first-of-type { border-top: none; padding-top: 0; }
+    .join-pub-ico {
+      flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%;
+      background: var(--acc-mid); color: var(--acc);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: .72rem; font-weight: 500;
+    }
+    .join-pub-n { font-size: .9375rem; font-weight: 500; }
+    .join-pub-d { font-size: .82rem; color: var(--t2); line-height: 1.55; margin-top: .15rem; }
+    .join-pub-d em { font-style: italic; color: var(--t1); }
+    .join-note { font-size: .875rem; color: var(--t2); line-height: 1.65; margin-top: 1rem; }
+    .join-steps { list-style: none; counter-reset: s; margin-bottom: 1.25rem; }
+    .join-steps li {
+      counter-increment: s; position: relative; padding-left: 2rem;
+      font-size: .875rem; color: var(--t2); line-height: 1.6; margin-bottom: .55rem;
+    }
+    .join-steps li::before {
+      content: counter(s); position: absolute; left: 0; top: .1rem;
+      width: 1.35rem; height: 1.35rem; border-radius: 50%;
+      background: var(--acc-dim); border: 1px solid var(--border-acc);
+      color: var(--acc); font-family: var(--mono); font-size: .68rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .join-mails { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1.5rem; }
+    .join-mail { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .82rem; padding: .45rem 0; border-top: 1px solid var(--border); }
+    .join-mail span { color: var(--t1); }
+    .join-mail a { color: var(--acc); text-decoration: none; font-family: var(--mono); font-size: .74rem; }
+    .join-mail a:hover { text-decoration: underline; }
+    @media (max-width: 900px) { .join-row { grid-template-columns: 1fr; } }
+
     /* ── CONTACT ── */
     #contacto { padding: 7rem 0 5rem; }
     .contact-grid {
@@ -576,6 +622,7 @@
       <li><a href="#proyectos">Proyectos</a></li>
       <li><a href="#miembros">Equipo</a></li>
       <li><a href="#publicaciones">Pub. recientes</a></li>
+      <li><a href="#unete">Únete</a></li>
       <li><a href="#contacto" class="nav-cta">Contacto</a></li>
       <li><a href="index_en.html" class="nav-cta" style="margin-left:.5rem">EN</a></li>
     </ul>
@@ -966,6 +1013,74 @@
 </section>
 
 <!-- CONTACT -->
+<section id="unete" class="join-sec">
+  <div class="container">
+    <div class="label rv">Únete al LM3</div>
+    <h2 class="sec-h rv d1">¿Te interesa la<br>química computacional?</h2>
+    <p class="sec-sub rv d2">Buscamos estudiantes con curiosidad por entender y diseñar la materia a escala molecular. No necesitas experiencia previa en programación ni en simulación: aquí aprendes a usar herramientas de cálculo de alto rendimiento mientras trabajas en proyectos reales.</p>
+
+    <div class="proj-grid">
+      <div class="pcard rv d1">
+        <div class="p-num">01 / Licenciatura</div>
+        <h3>Servicio social, prácticas y tesis</h3>
+        <p>Abierto a estudiantes de Ingeniería Bioquímica y de otras licenciaturas e ingenierías. Te integras a un proyecto de investigación desde el inicio y aprendes las bases del modelado molecular.</p>
+        <div class="ptags">
+          <span class="ptag">Servicio social</span><span class="ptag">Prácticas</span><span class="ptag">Tesis</span>
+        </div>
+      </div>
+      <div class="pcard rv d2">
+        <div class="p-num">02 / Maestría</div>
+        <h3>Maestría en Ciencia y Tecnología</h3>
+        <p>Desarrolla tu tesis en cualquiera de nuestras tres líneas de investigación dentro del posgrado de CULagos, con beca SECIHTI.</p>
+        <div class="ptags">
+          <span class="ptag">Beca SECIHTI</span><span class="ptag">CULagos</span>
+        </div>
+      </div>
+      <div class="pcard rv d3">
+        <div class="p-num">03 / Doctorado</div>
+        <h3>Doctorado en Ciencia y Tecnología</h3>
+        <p>Proyectos de frontera con publicación en revistas internacionales y colaboración con grupos nacionales e internacionales, con beca SECIHTI.</p>
+        <div class="ptags">
+          <span class="ptag">Beca SECIHTI</span><span class="ptag">Publicaciones</span><span class="ptag">Colaboración</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="join-row">
+      <div class="join-box hl rv d1">
+        <h3>Nuestros estudiantes publican</h3>
+        <div class="join-pub">
+          <div class="join-pub-ico">VR</div>
+          <div><div class="join-pub-n">Verónica Rodríguez Celestino</div><div class="join-pub-d">Estudiante de doctorado · primera autora en <em>Molecules</em> (2026)</div></div>
+        </div>
+        <div class="join-pub">
+          <div class="join-pub-ico">AF</div>
+          <div><div class="join-pub-n">Andrés Frausto de Alba</div><div class="join-pub-d">Estudiante de doctorado · primer autor en <em>J. Phys. Chem. A</em> (2026)</div></div>
+        </div>
+        <h3 style="margin-top:1.5rem">Qué aprenderás</h3>
+        <div class="ptags" style="margin-top:0"><span class="ptag">DFT y química cuántica</span><span class="ptag">TDDFT</span><span class="ptag">Dinámica molecular</span><span class="ptag">Docking molecular</span><span class="ptag">Linux y cómputo científico</span><span class="ptag">Redacción científica</span></div>
+        <p class="join-note">Desde los primeros proyectos participas en artículos científicos y en congresos.</p>
+      </div>
+      <div class="join-box rv d2">
+        <h3>Cómo empezar</h3>
+        <ol class="join-steps">
+          <li>Revisa nuestras <a href="#proyectos" style="color:var(--acc);text-decoration:none">líneas de investigación</a> y elige la que más te interese.</li>
+          <li>Escribe a cualquiera de los profesores del laboratorio con un CV breve y cuéntanos qué te interesa.</li>
+          <li>Agendamos una plática para conocernos y platicar de los proyectos disponibles.</li>
+        </ol>
+        <div class="join-mails">
+          <div class="join-mail"><span>Dr. Jaime G. Rodríguez Zavala</span><a href="mailto:jaime.rzavala@academicos.udg.mx">jaime.rzavala@academicos.udg.mx</a></div>
+          <div class="join-mail"><span>Dr. Zuriel N. Cisneros García</span><a href="mailto:zuriel.cisneros8072@academicos.udg.mx">zuriel.cisneros8072@academicos.udg.mx</a></div>
+          <div class="join-mail"><span>Dr. Carlos I. Méndez Barrientos</span><a href="mailto:carlos.mendez8057@academicos.udg.mx">carlos.mendez8057@academicos.udg.mx</a></div>
+          <div class="join-mail"><span>Dr. José G. Facio Muñoz</span><a href="mailto:jose.facio@academicos.udg.mx">jose.facio@academicos.udg.mx</a></div>
+          <div class="join-mail"><span>Dr. Alessandro Romo Gutiérrez</span><a href="mailto:alessandro.romo@academicos.udg.mx">alessandro.romo@academicos.udg.mx</a></div>
+        </div>
+        <a href="mailto:jaime.rzavala@academicos.udg.mx?subject=Interés%20en%20unirme%20al%20LM3" class="btn-p">Escríbenos</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="contacto">
   <div class="container">
     <div class="label rv">Ubicación y contacto</div>
