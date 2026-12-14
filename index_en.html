@@ -395,6 +395,7 @@
       border-radius: var(--r); overflow: hidden; margin-bottom: 3rem;
     }
     .stu-grid.two { grid-template-columns: repeat(2,1fr); }
+    .stu-grid.one { grid-template-columns: 1fr; max-width: calc(50% - .5px); }
     .scard {
       background: var(--bg-card); padding: 1.25rem 1.5rem;
       transition: background .2s;
@@ -407,7 +408,7 @@
     @media (max-width: 900px) {
       .faculty-grid { grid-template-columns: 1fr; }
       .fcard.pi { grid-column: span 1; }
-      .stu-grid, .stu-grid.two { grid-template-columns: 1fr; }
+      .stu-grid, .stu-grid.two, .stu-grid.one { grid-template-columns: 1fr; max-width: none; }
     }
 
     /* PI avatar circular */
@@ -860,7 +861,7 @@
 
     <!-- Master -->
     <div class="stu-lvl rv">Master's</div>
-    <div class="stu-grid rv d1">
+    <div class="stu-grid two rv d1">
       <div class="scard">
         <div class="s-name">Ing. Montserrat Zamora Fonseca</div>
         <div class="s-deg">Master's in Science and Technology</div>
@@ -876,16 +877,16 @@
         <div class="s-deg">Master's in Science and Technology</div>
         <div class="s-area">Biologically relevant systems</div>
       </div>
+      <div class="scard">
+        <div class="s-name">Carolina Larios Soto</div>
+        <div class="s-deg">Master's in Science and Technology</div>
+        <div class="s-area">Environmental remediation</div>
+      </div>
     </div>
 
     <!-- Undergrad -->
     <div class="stu-lvl rv">Undergraduate — Biochemical Engineering</div>
-    <div class="stu-grid two rv d1">
-      <div class="scard">
-        <div class="s-name">Carolina Larios Soto</div>
-        <div class="s-deg">Biochemical Engineering</div>
-        <div class="s-area">Environmental remediation</div>
-      </div>
+    <div class="stu-grid one rv d1">
       <div class="scard">
         <div class="s-name">Mariana Saiz Espinosa</div>
         <div class="s-deg">Biochemical Engineering</div>
@@ -1052,7 +1053,10 @@
           <div class="join-mail"><span>Dr. José G. Facio Muñoz</span><a href="mailto:jose.facio@academicos.udg.mx">jose.facio@academicos.udg.mx</a></div>
           <div class="join-mail"><span>Dr. Alessandro Romo Gutiérrez</span><a href="mailto:alessandro.romo@academicos.udg.mx">alessandro.romo@academicos.udg.mx</a></div>
         </div>
-        <a href="mailto:jaime.rzavala@academicos.udg.mx?subject=Interested%20in%20joining%20the%20LM3" class="btn-p">Contact us</a>
+        <div style="display:flex;flex-wrap:wrap;gap:.75rem">
+          <a href="mailto:jaime.rzavala@academicos.udg.mx?subject=Interested%20in%20joining%20the%20LM3" class="btn-p">Contact us</a>
+          <a href="https://www.youtube.com/@labm3" target="_blank" rel="noopener" class="btn-o"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-right:.45rem"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>See our work on YouTube</a>
+        </div>
       </div>
     </div>
   </div>
